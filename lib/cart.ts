@@ -51,6 +51,22 @@ export function computeTax(taxableCents: number, region: string): number {
   }
 }
 
+/**
+ * Applies an arbitrary percentage discount to a subtotal.
+ *
+ * @param subtotalCents - Cart subtotal in integer cents (≥ 0).
+ * @param discountPct   - Discount percentage in the range [0, 100].
+ * @returns Discount amount in integer cents (floored). Returns 0 for
+ *   out-of-range or non-finite inputs.
+ * @example
+ *   applyPercentDiscount(10000, 15); // → 1500  (15 % of £100.00)
+ */
+export function applyPercentDiscount(subtotalCents: number, discountPct: number): number {
+  if (!Number.isFinite(discountPct) || discountPct < 0 || discountPct > 100) return 0;
+  if (!Number.isFinite(subtotalCents) || subtotalCents < 0) return 0;
+  return Math.floor(subtotalCents * (discountPct / 100));
+}
+
 export function totalize(cart: CartItem[], discountCode: string | null, region: string): CartTotals {
   const subtotalCents = cart.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0);
   const discountCents = applyDiscount(subtotalCents, discountCode);
